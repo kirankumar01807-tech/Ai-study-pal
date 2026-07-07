@@ -99,6 +99,17 @@ Future Improvements
 
 • Mobile-friendly responsive design
 
+
+ Screenshots
+
+Home Page
+
+![Home Page](images/home.png)
+
+ Result Page
+
+![Result Page](images/result.png)
+
 Developer
 
 Kiran Kumar
