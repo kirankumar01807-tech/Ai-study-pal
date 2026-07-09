@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, send_file
 import csv
 import random
+import io
 
 app = Flask(__name__)
 
@@ -172,22 +173,56 @@ def result():
 
         schedule_data.append([f"Hour {i}", task])
 
-    with open("schedule.csv", "w", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(["Time", "Task"])
-        writer.writerows(schedule_data)
+    # with open("schedule.csv", "w", newline="") as file:
+    #     writer = csv.writer(file)
+    #     writer.writerow(["Time", "Task"])
+    #     writer.writerows(schedule_data)
 
-    return render_template('result.html',
-                           plan=plan,
-                           quiz=quiz,
-                           summary=summary,
-                           tips=tips,
-                           feedback=feedback,
-                           resource=resource)
+    return render_template(
+    'result.html',
+    plan=plan,
+    quiz=quiz,
+    summary=summary,
+    tips=tips,
+    feedback=feedback,
+    resource=resource,
+    schedule_data=schedule_data
+)
 
-@app.route('/download')
+@app.route('/download', methods=['POST'])
 def download_file():
-    return send_file("schedule.csv", as_attachment=True)
+    subject = request.form['subject']
+    hours = int(request.form['hours'])
+
+    schedule_data = []
+
+    for i in range(1, hours + 1):
+        if i % 4 == 1:
+            task = "Theory Study - " + subject
+        elif i % 4 == 2:
+            task = "Practice Questions - " + subject
+        elif i % 4 == 3:
+            task = "Mock Test - " + subject
+        else:
+            task = "Revision + Weak Areas - " + subject
+
+        schedule_data.append([f"Hour {i}", task])
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Time", "Task"])
+    writer.writerows(schedule_data)
+
+    memory_file = io.BytesIO()
+    memory_file.write(output.getvalue().encode("utf-8"))
+    memory_file.seek(0)
+
+    return send_file(
+        memory_file,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="schedule.csv"
+    )
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -97,10 +97,17 @@
     </div>
 
     <div class="section">
-        <h2>Download Schedule</h2>
-        <a href="/download" class="button">Download CSV</a>
-    </div>
+    <h2>Download Schedule</h2>
 
+    <form action="/download" method="POST">
+        <input type="hidden" name="subject" value="{{ request.form.subject }}">
+        <input type="hidden" name="hours" value="{{ request.form.hours }}">
+
+        <button type="submit" class="button">
+            Download CSV
+        </button>
+    </form>
+</div>
     <br>
     <a href="/" class="button">Go Back</a>
 
